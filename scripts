@@ -5,3 +5,101 @@ setInterval(() => {
         nextButton.removeAttribute('disabled');
     }
 }, 1000);
+
+----Audio-----
+(() => {
+  const MAX_CLICKS = 4;
+
+  const buttons = Array.from(
+    document.querySelectorAll('button[onclick*="stopAllAudios()"][onclick*=".play()"]')
+  ).slice(0, MAX_CLICKS);
+
+  const total = Math.min(buttons.length, MAX_CLICKS);
+  let index = 0;
+  let activeAudio = null;
+  let activeCleanup = null;
+  let stopped = false;
+
+  if (total === 0) {
+    console.log("No matching audio buttons found.");
+    return;
+  }
+
+  function getAudioElement(btn) {
+    const onclickAttr = btn.getAttribute("onclick") || "";
+    const idMatch = onclickAttr.match(/getElementById\(['"]([^'"]+)['"]\)/);
+    return idMatch ? document.getElementById(idMatch[1]) : null;
+  }
+
+  function clearActiveListener() {
+    if (activeCleanup) {
+      activeCleanup();
+      activeCleanup = null;
+    }
+    activeAudio = null;
+  }
+
+  function finish() {
+    if (stopped) return;
+    stopped = true;
+    clearActiveListener();
+    console.log(`Stopped script after ${index} click(s).`);
+  }
+
+  function playNext() {
+    if (stopped) return;
+
+    if (index >= total) {
+      finish();
+      return;
+    }
+
+    clearActiveListener();
+
+    const btn = buttons[index];
+    const audio = getAudioElement(btn);
+    index += 1;
+
+    console.log(`Triggered button ${index} of ${total}:`, btn);
+
+    if (!audio) {
+      console.warn("Could not find matching <audio> element; moving to next button.");
+      playNext();
+      return;
+    }
+
+    let advanced = false;
+    const advanceOnce = (reason) => {
+      if (advanced || stopped) return;
+      advanced = true;
+      clearActiveListener();
+      console.log(`Audio ${index} finished (${reason}).`);
+      playNext();
+    };
+
+    const onEnded = () => advanceOnce("ended");
+    const onError = () => advanceOnce("error");
+
+    audio.addEventListener("ended", onEnded, { once: true });
+    audio.addEventListener("error", onError, { once: true });
+    activeAudio = audio;
+    activeCleanup = () => {
+      audio.removeEventListener("ended", onEnded);
+      audio.removeEventListener("error", onError);
+    };
+
+    btn.click();
+
+    // If audio is already ended or never starts playing, don't hang forever
+    setTimeout(() => {
+      if (advanced || stopped) return;
+      if (audio.ended) {
+        advanceOnce("already ended");
+      } else if (audio.paused && audio.currentTime === 0 && audio.readyState === 0) {
+        advanceOnce("did not start");
+      }
+    }, 3000);
+  }
+
+  playNext();
+})();
