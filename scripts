@@ -5,3 +5,11 @@ setInterval(() => {
         nextButton.removeAttribute('disabled');
     }
 }, 1000);
+
+-----Audio Quality-----
+document
+  .querySelectorAll('input.form-check-input[type="radio"][disabled]')
+  .forEach((input) => {
+    input.disabled = false;
+    input.removeAttribute("disabled");
+  });
