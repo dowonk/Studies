@@ -13,3 +13,18 @@ document
     input.disabled = false;
     input.removeAttribute("disabled");
   });
+
+-----Audio Word-----
+const button = document.getElementById("audiobutton1");
+
+if (button) {
+  button.click();
+
+  const timerId = setInterval(() => {
+    button.disabled = false;
+    button.style.backgroundColor = "rgb(201, 202, 201)";
+    button.innerHTML = "&nbsp; &nbsp; &nbsp; &nbsp;PLAYED&nbsp; &nbsp; &nbsp; &nbsp;";
+    button.click();
+    button.disabled = true;
+  }, 1000);
+}
