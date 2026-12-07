@@ -15,16 +15,37 @@ document
   });
 
 -----Audio Word-----
-const button = document.getElementById("audiobutton1");
+let timerId = null;
 
-if (button) {
-  button.click();
+function runAudioButtonLoop() {
+  if (timerId !== null) return;
 
-  const timerId = setInterval(() => {
+  const tick = () => {
+    if (document.hidden) return;
+
+    const button = document.getElementById("audiobutton1");
+    if (!button) return;
+
     button.disabled = false;
     button.style.backgroundColor = "rgb(201, 202, 201)";
     button.innerHTML = "&nbsp; &nbsp; &nbsp; &nbsp;PLAYED&nbsp; &nbsp; &nbsp; &nbsp;";
     button.click();
     button.disabled = true;
-  }, 1000);
+  };
+
+  const initialButton = document.getElementById("audiobutton1");
+  if (initialButton) {
+    initialButton.click();
+  }
+
+  timerId = setInterval(tick, 1000);
 }
+
+window.addEventListener("pagehide", () => {
+  if (timerId !== null) {
+    clearInterval(timerId);
+    timerId = null;
+  }
+});
+
+runAudioButtonLoop();
