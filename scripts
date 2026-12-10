@@ -84,7 +84,7 @@ function runAudioButtonLoop() {
     initialButton.click();
   }
 
-  timerId = setInterval(tick, 1000);
+  timerId = setInterval(tick, 500);
 }
 
 window.addEventListener("pagehide", () => {
