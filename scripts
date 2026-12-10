@@ -18,6 +18,23 @@ document
 let timerId = null;
 let lastClickedNextId = null;
 
+function enableQCellClicks(root = document) {
+  const selector = 'input[id^="QR~Q"], input[name^="QR~Q"], input[id^="Q"], input[name^="Q"]';
+  root.querySelectorAll(selector).forEach((input) => {
+    const td = input.closest("td");
+    if (!td || td.dataset.qClickBound) return;
+
+    td.dataset.qClickBound = "true";
+    td.style.cursor = "pointer";
+
+    td.addEventListener("click", (event) => {
+      if (event.target === input || event.target.closest("label")) return;
+
+      input.click();
+    });
+  });
+}
+
 function isElementVisibleAndEnabled(el) {
   if (!el || el.disabled) return false;
   if (el.getAttribute("aria-disabled") === "true" || el.getAttribute("aria-hidden") === "true") {
@@ -36,6 +53,8 @@ function runAudioButtonLoop() {
 
   const tick = () => {
     if (document.hidden) return;
+
+    enableQCellClicks();
 
     const button = document.getElementById("audiobutton1");
     if (button) {
@@ -57,6 +76,8 @@ function runAudioButtonLoop() {
       lastClickedNextId = null;
     }
   };
+
+  enableQCellClicks();
 
   const initialButton = document.getElementById("audiobutton1");
   if (initialButton) {
