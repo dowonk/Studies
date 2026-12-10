@@ -16,6 +16,20 @@ document
 
 -----Audio Word-----
 let timerId = null;
+let lastClickedNextId = null;
+
+function isElementVisibleAndEnabled(el) {
+  if (!el || el.disabled) return false;
+  if (el.getAttribute("aria-disabled") === "true" || el.getAttribute("aria-hidden") === "true") {
+    return false;
+  }
+  const style = window.getComputedStyle(el);
+  if (style.display === "none" || style.visibility === "hidden" || Number(style.opacity) === 0) {
+    return false;
+  }
+  const rect = el.getBoundingClientRect();
+  return rect.width > 0 && rect.height > 0;
+}
 
 function runAudioButtonLoop() {
   if (timerId !== null) return;
@@ -24,13 +38,24 @@ function runAudioButtonLoop() {
     if (document.hidden) return;
 
     const button = document.getElementById("audiobutton1");
-    if (!button) return;
+    if (button) {
+      button.disabled = false;
+      button.style.backgroundColor = "rgb(201, 202, 201)";
+      button.innerHTML = "&nbsp; &nbsp; &nbsp; &nbsp;PLAYED&nbsp; &nbsp; &nbsp; &nbsp;";
+      button.click();
+      button.disabled = true;
+    }
 
-    button.disabled = false;
-    button.style.backgroundColor = "rgb(201, 202, 201)";
-    button.innerHTML = "&nbsp; &nbsp; &nbsp; &nbsp;PLAYED&nbsp; &nbsp; &nbsp; &nbsp;";
-    button.click();
-    button.disabled = true;
+    const nextButton = document.getElementById("NextButton");
+    if (isElementVisibleAndEnabled(nextButton)) {
+      const pageKey = nextButton.getAttribute("page-id") || "default";
+      if (lastClickedNextId !== pageKey) {
+        lastClickedNextId = pageKey;
+        nextButton.click();
+      }
+    } else {
+      lastClickedNextId = null;
+    }
   };
 
   const initialButton = document.getElementById("audiobutton1");
