@@ -95,3 +95,30 @@ window.addEventListener("pagehide", () => {
 });
 
 runAudioButtonLoop();
+
+-----Audio Quality-----
+(async function clickPlayButtons() {
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  const playButtons = Array.from(document.querySelectorAll("button")).filter(
+    (btn) => btn.textContent.trim().toLowerCase().includes("play")
+  );
+
+  for (let i = 0; i < playButtons.length; i++) {
+    const button = playButtons[i];
+    const onclickAttr = button.getAttribute("onclick") || "";
+    const match = onclickAttr.match(/getElementById\(['"]([^'"]+)['"]\)/);
+    const id = button.id || (match ? match[1] : null);
+
+    if (id) {
+      const btn = document.querySelector(`button[onclick*="${id}"]`);
+      if (btn) {
+        btn.click();
+      }
+    }
+
+    if (i < playButtons.length - 1) {
+      await sleep(8000);
+    }
+  }
+})();
